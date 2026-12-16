@@ -42,7 +42,10 @@ fetch_mt6789_common_repo() {
 	local common=device/transsion/mt6789-common
 	if [ ! -d $common ]; then
 		echo "Cloning $URL ... to $common"
-		git clone $URL -b fox_12.1-tranos15 $common
+		# 14.1 base: prefer the trustkernel branch (newer Transsion TA),
+		# fall back to tranos15 if that branch is missing in your fork
+		git clone $URL -b fox_12.1-trustkernel $common || \
+			git clone $URL -b fox_12.1-tranos15 $common
 	else
 		echo "Device common repository: \"$common\" found ..."
 	fi
@@ -85,7 +88,10 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	fi
 
 	# Clone to fix build on minimal manifest
-	git clone https://android.googlesource.com/platform/external/gflags/ -b android-12.1.0_r4 external/gflags
+	# NOTE: only needed on android-12.1 base; skip on 14.1 base.
+	# If building on 14.1 manifest, gflags is already provided by
+	# the manifest itself. Uncomment only if the build complains:
+	# git clone https://android.googlesource.com/platform/external/gflags/ -b android-14.1.0_r1 external/gflags
 
 	# Patches
 	RET=0
@@ -116,7 +122,9 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_USE_ZSTD_BINARY=1
 	export FOX_USE_NANO_EDITOR=1
 	export FOX_DELETE_AROMAFM=1
-	export OF_DEFAULT_KEYMASTER_VERSION=4.1
+	# KeyMint version: leave auto-detect on 14.1 base (AIDL KeyMint).
+	# Only pin this if decryption fails with HAL version mismatch:
+	# export OF_DEFAULT_KEYMASTER_VERSION=4.1
 
 	# screen settings
 	export OF_SCREEN_H=2400

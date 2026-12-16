@@ -1,6 +1,14 @@
 ## TECNO POVA 6 4G (_LI7_)
 ## TWRP / OrangeFox device tree
 
+> **Branch `fox_12.1-hios15` (legacy, base 12.1)** — hanya cocok untuk ROM Android 13–15.
+> Untuk ROM berbasis Android 16/17, build dengan manifest `minimal-manifest-twrp` branch **`android-14.1`**.
+> Perubahan yang sudah disiapkan di tree ini:
+> - `PLATFORM_VERSION := 17` di `BoardConfig.mk` (fix "unable to decrypt": recovery harus melapor versi OS sama dengan ROM; lihat fotlim/TWRP-device_xiaomi_sm8475_thor docs/DECRYPT-A17.md)
+> - `TW_FORCE_KEYMASTER_VER := false` (auto-detect KeyMint)
+> - clone gflags android-12.1 dinonaktifkan di `vendorsetup.sh` (sudah disediakan manifest 14.1)
+> - `vendorsetup.sh` fetch mt6789-common dari branch `fox_12.1-trustkernel` (fallback `fox_12.1-tranos15`)
+
 ## Device specifications
 
 Device                  | TECNO POVA 6 4G
